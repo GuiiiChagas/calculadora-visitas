@@ -1,0 +1,26 @@
+CALCULADORA DE VISITAS - COMO COLOCAR NO AR E INSTALAR
+
+Para o botão "Instalar aplicativo" funcionar, os arquivos precisam estar em um
+endereço seguro (https). Abrir o index.html direto do computador NÃO instala.
+
+OPÇÃO 1 - GitHub Pages (gratuito)
+1. Crie uma conta em github.com e um repositório novo (ex.: calculadora-visitas).
+2. Envie TODOS os arquivos desta pasta (Add file > Upload files).
+3. Em Settings > Pages, escolha "Deploy from a branch", branch main, pasta /root.
+4. Depois de 1-2 minutos, o endereço será https://SEU-USUARIO.github.io/calculadora-visitas/
+
+OPÇÃO 2 - Netlify (gratuito)
+1. Crie uma conta em netlify.com.
+2. Em Sites, arraste esta pasta descompactada para a área "Deploy manually".
+3. Use o endereço https gerado (dá para renomear nas configurações do site).
+
+COMO INSTALAR (em cada aparelho, abrindo o endereço publicado)
+- Android (Chrome): botão "Instalar aplicativo" na página, ou menu (3 pontos) > Instalar app.
+- Windows/Mac (Chrome ou Edge): botão "Instalar aplicativo" ou o ícone de instalar na barra de endereço.
+- iPhone/iPad (Safari): Compartilhar > Adicionar à Tela de Início.
+
+OBSERVAÇÕES
+- A consulta de CNPJ e a distância automática continuam exigindo internet.
+- Valores editados (km, alimentação, horário) ficam salvos em cada aparelho.
+- Para atualizar o aplicativo, substitua os arquivos no GitHub/Netlify. Se quiser
+  forçar a atualização nos aparelhos, troque o número em "gui-visitas-v1" no sw.js.

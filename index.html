@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gui Chagas | Calculadora de Visitas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#176b45">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Visitas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17231d;background:#f3f6f4}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px 40px}.app{max-width:850px;margin:auto}
+header{display:flex;align-items:center;gap:14px;margin-bottom:20px}.mark{width:48px;height:48px;border-radius:14px;background:#176b45;color:white;display:grid;place-items:center;font-weight:800;font-size:20px}
+h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#65736b;font-size:13px}
+.panel{background:white;border:1px solid #dce5df;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 2px 8px #183c2410}
+h2{font-size:16px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}label{font-size:12px;font-weight:700;color:#506057}
+input{width:100%;padding:11px 12px;border:1px solid #cbd7cf;border-radius:9px;font:inherit;background:#fff;color:#17231d}
+input:focus,button:focus-visible,summary:focus-visible{outline:2px solid #a4d4b8;border-color:#176b45}
+small,.hint{color:#6b7971;font-size:12px;line-height:1.45}
+button{border:0;border-radius:9px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;background:#176b45;color:white}
+button.secondary{background:#e8f1eb;color:#176b45}button:disabled{opacity:.55;cursor:wait}
+.inline{display:flex;gap:8px;align-items:end}.inline .field{flex:1}
+.checks{display:grid;gap:12px}.check{display:flex;gap:9px;align-items:flex-start;font-size:14px;font-weight:400;color:#17231d}.check input{width:auto;margin-top:3px;accent-color:#176b45}
+.result{background:#eff6f1;border:1px solid #d4e6d9;border-radius:13px;padding:16px}
+.total{font-size:30px;font-weight:800;color:#176b45;letter-spacing:-.5px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}.line span:first-child{color:#617067}
+.line.sub span:first-child{padding-left:14px;font-size:13px}.line.sub{padding:2px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+textarea{width:100%;min-height:240px;resize:vertical;padding:12px;border:1px solid #cbd7cf;border-radius:10px;font:14px/1.5 inherit}
+.status{font-size:12px;margin-top:7px;min-height:18px;color:#52665a}.status.error{color:#b42318}.status.warn{color:#9a6700}
+details summary{cursor:pointer;font-weight:700;font-size:14px;color:#176b45}details .grid{margin-top:12px}
+.days{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:12px}.days label{display:flex;gap:5px;align-items:center;font-weight:400;font-size:14px;color:#17231d}.days input{width:auto;accent-color:#176b45}
+.warnbox{background:#fff6e0;border:1px solid #f0d99b;color:#7a5600;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+@media(max-width:600px){body{padding:14px 10px 28px}.panel{padding:15px}.grid{grid-template-columns:1fr}.inline{align-items:stretch;flex-direction:column}.inline button{width:100%}h1{font-size:19px}}
+:root{color-scheme:light}
+body{background:#f3f6f4;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){body{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="mark">G</div><div><h1>Gui Chagas | Calculadora de Visitas</h1><p>Estimativa de deslocamento e despesas da equipe</p></div><button class="secondary" id="installBtn" hidden style="margin-left:auto">Instalar aplicativo</button></header>
+<div class="hint" id="iosHint" hidden style="margin:-8px 0 12px">Para instalar no iPhone/iPad: toque em Compartilhar (quadrado com seta) e depois em “Adicionar à Tela de Início”.</div>
+
+<section class="panel">
+<h2>1. Cliente e destino</h2>
+<div class="grid">
+ <div class="field"><label for="cnpj">CNPJ do cliente</label><div class="inline"><input id="cnpj" placeholder="00.000.000/0000-00" inputmode="text" autocomplete="off"><button id="lookup">Consultar</button></div><div class="status" id="cnpjStatus"></div></div>
+ <div class="field"><label for="client">Nome do cliente</label><input id="client" placeholder="Razão social ou nome fantasia"></div>
+ <div class="field" style="grid-column:1/-1"><label for="address">Endereço completo do destino</label><input id="address" placeholder="Rua, número, bairro, cidade - UF"></div>
+</div>
+<p class="hint">A consulta de CNPJ preenche nome e endereço. Confira o endereço antes de calcular a rota.</p>
+</section>
+
+<section class="panel">
+<h2>2. Deslocamento</h2>
+<p class="hint">Origem fixa: Rua Emilio Selbach, 825, Centro, Venâncio Aires - RS.</p>
+<div class="actions">
+ <button id="autoKm">Calcular distância automaticamente</button>
+ <button class="secondary" id="maps">Conferir rota no Google Maps</button>
+</div>
+<div class="status" id="kmStatus"></div>
+<div class="grid" style="margin-top:6px">
+ <div class="field"><label for="km">Distância de ida (km)</label><input id="km" type="number" min="0" step="0.1" value="0"></div>
+ <div class="field"><label for="rate">Valor por km (R$)</label><input id="rate" type="number" min="0" step="0.01" value="1.57"></div>
+ <div class="field"><label for="tolls">Pedágios — valor total da visita (R$)</label><input id="tolls" type="number" min="0" step="0.01" value="0"></div>
+ <div class="field"><label for="people">Quantidade de colaboradores</label><input id="people" type="number" min="1" step="1" value="2"></div>
+</div>
+<p class="hint" style="margin-top:10px">A distância automática é uma estimativa por rota de carro (dados OpenStreetMap) e pode ser ajustada à mão. Os pedágios precisam ser informados manualmente: some o valor de todas as praças, ida e volta.</p>
+<details style="margin-top:14px"><summary>Valores de alimentação (editáveis)</summary>
+<div class="grid">
+ <div class="field"><label for="cBreakfast">Café da manhã (saída antes das 06:00)</label><input id="cBreakfast" type="number" min="0" step="0.01" value="15"></div>
+ <div class="field"><label for="cLunch">Almoço</label><input id="cLunch" type="number" min="0" step="0.01" value="40"></div>
+ <div class="field"><label for="cSnack">Lanche (retorno após 20:00)</label><input id="cSnack" type="number" min="0" step="0.01" value="15"></div>
+ <div class="field"><label for="cDinner">Janta (retorno após 22:00 ou pernoite)</label><input id="cDinner" type="number" min="0" step="0.01" value="40"></div>
+</div>
+<p class="hint" style="margin-top:8px">Os valores, inclusive o valor por km, ficam salvos neste navegador.</p>
+</details>
+</section>
+
+<section class="panel">
+<h2>3. Data, horários e condições</h2>
+<div class="grid">
+ <div class="field"><label for="date">Data de início da visita</label><input id="date" type="date"></div>
+ <div class="field"><label for="departure">Saída da equipe (1º dia)</label><input id="departure" type="time" value="07:30"></div>
+ <div class="field"><label for="return">Retorno previsto (último dia)</label><input id="return" type="time" value="18:00"></div>
+ <div class="field"><label for="days">Quantidade de dias de visita</label><input id="days" type="number" min="1" step="1" value="1"></div>
+</div>
+<div class="checks" style="margin-top:16px">
+ <label class="check"><input id="lunch" type="checkbox" checked> <span>Incluir almoço (sugerido automaticamente pelo horário; você pode alterar)</span></label>
+ <label class="check"><input id="overnight" type="checkbox" disabled> <span>Haverá pernoite — valor a consultar (não incluído no total; exige mais de 1 dia)</span></label>
+ <label class="check" id="bfNextRow" hidden><input id="bfNext" type="checkbox"> <span>Cobrar café da manhã nos dias seguintes (marque se o hotel não incluir)</span></label>
+ <label class="check"><input id="seller" type="checkbox"> <span>Vendedor acompanhará — deslocamento e pedágios divididos 50% (a outra metade fica com a Compumate)</span></label>
+</div>
+<details style="margin-top:14px"><summary>Horário de atendimento da equipe (editável)</summary>
+<div class="grid"><div class="field"><label for="hStart">Início do expediente</label><input id="hStart" type="time" value="07:30"></div><div class="field"><label for="hEnd">Fim do expediente</label><input id="hEnd" type="time" value="18:00"></div></div>
+<div class="days"><label><input type="checkbox" id="d1" checked> Seg</label><label><input type="checkbox" id="d2" checked> Ter</label><label><input type="checkbox" id="d3" checked> Qua</label><label><input type="checkbox" id="d4" checked> Qui</label><label><input type="checkbox" id="d5" checked> Sex</label><label><input type="checkbox" id="d6"> Sáb</label><label><input type="checkbox" id="d0"> Dom</label></div>
+<p class="hint" style="margin-top:8px">Fora desses dias e horários, o programa avisa sobre hora extra e ajusta o texto da mensagem. Fica salvo neste navegador.</p></details>
+<div class="warnbox" id="overtimeBox" hidden></div>
+</section>
+
+<section class="panel">
+<h2>4. Estimativa</h2>
+<div class="result">
+ <div class="line"><span>Quilometragem total (ida e volta)</span><strong id="distance">0 km</strong></div>
+ <div class="line"><span>Deslocamento (km × valor por km)</span><strong id="kmCost">R$ 0,00</strong></div>
+ <div class="line"><span>Pedágios</span><strong id="tollCost">R$ 0,00</strong></div>
+ <div class="line sub" id="sellerRow" hidden><span>Incluir visita comercial (−50%)</span><strong id="sellerCut">− R$ 0,00</strong></div>
+ <div class="line"><span>Alimentação da equipe</span><strong id="food">R$ 0,00</strong></div>
+ <div class="hint" id="foodDetail" style="margin:-2px 0 4px"></div>
+ <div class="line"><span>Pernoite</span><strong id="stay">Não informado</strong></div>
+ <hr style="border:0;border-top:1px solid #d4e6d9;margin:10px 0">
+ <div style="font-size:12px;color:#5c6b62;font-weight:700">Total estimado para o cliente</div>
+ <div class="total" id="total">R$ 0,00</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>5. Mensagem pronta para o cliente</h2>
+<label class="check" style="margin-bottom:10px"><input id="detail" type="checkbox"> <span>Detalhar a composição do valor na mensagem</span></label>
+<textarea id="message" readonly></textarea>
+<div class="actions"><button id="copy">Copiar mensagem</button><button class="secondary" id="wpp">Abrir no WhatsApp</button><button class="secondary" id="reset">Limpar formulário</button></div>
+<div class="status" id="copyStatus"></div>
+</section>
+<p class="hint">Versão final • CNPJ via BrasilAPI, Minha Receita ou CNPJ.ws • Distância via OpenStreetMap/OSRM. Pedágios e valores finais devem ser conferidos por você.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const origin = "Rua Emilio Selbach, 825, Centro, Venâncio Aires - RS";
+const originCoord = {lat:-29.6066, lon:-52.1925}; // aproximado: centro de Venâncio Aires
+const brl = v => (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const val = id => Math.max(0, Number($(id).value)||0);
+const num = n => n.toLocaleString("pt-BR",{maximumFractionDigits:1});
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+let lunchTouched=false, lastCity="";
+
+// ---- Configurações salvas ----
+const CFG_IDS=["hStart","hEnd","rate","cBreakfast","cLunch","cSnack","cDinner"];
+function loadCfg(){try{const c=JSON.parse(localStorage.getItem("compumate_cfg")||"{}");CFG_IDS.forEach(id=>{if(c[id]!==undefined)$(id).value=c[id];});if(Array.isArray(c.days))for(let i=0;i<7;i++)$("d"+i).checked=c.days.includes(i);}catch(e){}}
+function saveCfg(){try{const c={};CFG_IDS.forEach(id=>c[id]=$(id).value);c.days=[0,1,2,3,4,5,6].filter(i=>$("d"+i).checked);localStorage.setItem("compumate_cfg",JSON.stringify(c));}catch(e){}}
+
+const DAYS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const SHORT=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const hs=()=>$("hStart").value||"07:30", he=()=>$("hEnd").value||"18:00";
+const listPt=a=>a.length>1?a.slice(0,-1).join(", ")+" e "+a[a.length-1]:a[0];
+function addDays(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function isOutsideHours(){
+ const d=$("date").value, dep=$("departure").value, ret=$("return").value;
+ const reasons=[];
+ if(d){const n=Math.max(1,Math.floor(val("days"))),off=[];for(let i=0;i<n;i++){const day=new Date(addDays(d,i)+"T12:00:00").getDay();if(!$("d"+day).checked&&!off.includes(DAYS[day]))off.push(DAYS[day]);}
+  if(off.length) reasons.push("dia fora do atendimento ("+off.join(", ")+")");}
+ if(dep && dep<hs()) reasons.push("saída antes das "+hs());
+ if(ret && ret>he()) reasons.push("retorno após as "+he());
+ return reasons;
+}
+function hoursText(){
+ const order=[1,2,3,4,5,6,0], runs=[]; let cur=null;
+ order.forEach(i=>{if($("d"+i).checked){if(cur&&cur.last===i-(i===0?-6:1)||(cur&&i===0&&cur.last===6))cur.last=i;else{cur={first:i,last:i,n:0};runs.push(cur);}cur.n++;}else cur=null;});
+ const parts=runs.map(r=>r.n===1?DAYS[r.first]:r.n===2?DAYS[r.first]+" e "+DAYS[r.last]:SHORT[r.first]+" a "+DAYS[r.last]);
+ const days=parts.length>1?parts.slice(0,-1).join(", ")+" e "+parts[parts.length-1]:(parts[0]||"");
+ const t=x=>x.replace(":","h");
+ return (days?days+", ":"")+"das "+t(hs())+" às "+t(he());
+}
+function autoLunch(){
+ if(lunchTouched) return;
+ const dep=$("departure").value, ret=$("return").value;
+ $("lunch").checked = Math.floor(val("days"))>1 || !!dep && !!ret && dep<="12:00" && ret>="13:00";
+}
+function fmtDate(s){if(!s)return"";const [y,m,d]=s.split("-");return d+"/"+m+"/"+y;}
+
+function calculate(){
+ const km=val("km"), rate=val("rate"), tolls=val("tolls"), people=Math.max(1,Math.floor(val("people")));
+ const dep=$("departure").value, ret=$("return").value;
+ const ppl=people===1?"1 pessoa":people+" pessoas", colab=people===1?"1 colaborador":people+" colaboradores";
+ const seller=$("seller").checked, days=Math.max(1,Math.floor(val("days"))), overnight=days>1&&$("overnight").checked, nights=overnight?days-1:0, trips=overnight?1:days;
+ $("overnight").disabled=days<2; if(days<2)$("overnight").checked=false;
+ $("bfNextRow").hidden=!overnight;
+ // alimentação (por pessoa)
+ const items=[];
+ const bf=overnight?(dep&&dep<"06:00"?1:0)+($("bfNext").checked?nights:0):(dep&&dep<"06:00"?days:0);
+ if(bf) items.push(["Café da manhã",val("cBreakfast"),bf]);
+ if($("lunch").checked) items.push(["Almoço",val("cLunch"),days]);
+ const lastDinner=!!ret&&ret>"22:00", lastSnack=!lastDinner&&!!ret&&ret>"20:00";
+ const dinners=overnight?nights+(lastDinner?1:0):(lastDinner?days:0);
+ if(lastSnack) items.push(["Lanche",val("cSnack"),overnight?1:days]);
+ if(dinners) items.push(["Janta",val("cDinner"),dinners]);
+ const food=items.reduce((s,i)=>s+i[1]*i[2]*people,0);
+ // deslocamento
+ const kmCost=km*2*trips*rate, factor=seller?.5:1;
+ const transportGross=kmCost+tolls, transport=transportGross*factor;
+ const total=transport+food;
+
+ $("distance").textContent=num(km*2*trips)+" km"+(trips>1?" ("+trips+" viagens de ida e volta)":"");
+ $("kmCost").textContent=brl(kmCost);
+ $("tollCost").textContent=brl(tolls);
+ $("sellerRow").hidden=!seller;
+ $("sellerCut").textContent="− "+brl(transportGross-transport);
+ $("food").textContent=brl(food);
+ $("foodDetail").textContent=items.length?"("+items.map(i=>i[0]+" "+(i[2]>1?i[2]+" × ":"")+brl(i[1])).join(" + ")+") × "+ppl:"Nenhuma refeição incluída.";
+ $("stay").textContent=overnight?"A consultar ("+nights+" noite"+(nights>1?"s":"")+")":"Não informado";
+ $("total").textContent=brl(total);
+
+ const reasons=isOutsideHours(), box=$("overtimeBox");
+ box.hidden=!reasons.length;
+ box.textContent=reasons.length?"Atenção ("+reasons.join(", ")+"): atendimento fora do horário comercial pode gerar cobrança de hora extra por colaborador. Esse valor não está incluído no total.":"";
+
+ // mensagem
+ const name=$("client").value.trim(), addr=$("address").value.trim(), dt=fmtDate($("date").value);
+ let msg="Olá! Tudo bem?\n\n";
+ msg+="Referente à visita técnica"+(name?" à "+name:" solicitada")+(dt?(days>1?", prevista de "+dt+" a "+fmtDate(addDays($("date").value,days-1)):", prevista para "+dt):(days>1?", com duração de "+days+" dias":""))+", o custo de deslocamento da equipe fica em torno de "+brl(total)+".\n";
+ if(addr) msg+="\nEndereço: "+addr+"\n";
+ if($("detail").checked){
+  msg+="\nComposição do valor:\n";
+  if(km>0) msg+="• Deslocamento ("+num(km*2*trips)+" km, ida e volta"+(trips>1?", em "+trips+" dias":"")+"): "+brl(kmCost*factor)+"\n";
+  if(tolls>0) msg+="• Pedágios: "+brl(tolls*factor)+"\n";
+  if(food>0) msg+="• Alimentação da equipe ("+colab+"): "+brl(food)+"\n";
+ } else if(food>0){
+  msg+="\nO valor inclui "+listPt(["o deslocamento"].concat(tolls>0?["os pedágios"]:[],["a alimentação de "+colab]))+".\n";
+ }
+ if(seller) msg+="\nO valor considera o acompanhamento do vendedor comercial, com deslocamento e pedágios divididos.\n";
+ if(overnight) msg+="\nPernoite ("+nights+" noite"+(nights>1?"s":"")+"): valor a consultar, conforme a localidade.\n";
+ msg+="\nRessaltamos que este valor é uma estimativa e poderá sofrer alterações conforme as condições efetivas do deslocamento e demais despesas. Atendimentos fora do nosso horário ("+hoursText()+") terão cobrança adicional de hora extra de cada colaborador.";
+ $("message").value=msg;
+}
+
+["client","address","hStart","hEnd","km","rate","tolls","people","date","departure","return","days","overnight","bfNext","seller","detail","cBreakfast","cLunch","cSnack","cDinner"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="departure"||id==="return"||id==="days")autoLunch();if(CFG_IDS.includes(id))saveCfg();calculate();}));
+[0,1,2,3,4,5,6].forEach(i=>$("d"+i).addEventListener("input",()=>{saveCfg();calculate();}));
+$("lunch").addEventListener("input",()=>{lunchTouched=true;calculate();});
+
+// ---- CNPJ ----
+async function fetchCnpj(c){
+ const srcs=[
+  ["https://brasilapi.com.br/api/cnpj/v1/"+c,x=>x],
+  ["https://minhareceita.org/"+c,x=>x],
+  ["https://publica.cnpj.ws/cnpj/"+c,x=>{const e=x.estabelecimento||{};return{razao_social:x.razao_social,nome_fantasia:e.nome_fantasia,descricao_tipo_de_logradouro:e.tipo_logradouro,logradouro:e.logradouro,numero:e.numero,complemento:e.complemento,bairro:e.bairro,municipio:(e.cidade||{}).nome,uf:(e.estado||{}).sigla,cep:e.cep};}]
+ ];
+ let notFound=false,best=null;
+ for(const [u,map] of srcs){
+  try{const r=await fetch(u);if(r.status===404||r.status===400){notFound=true;continue;}if(!r.ok)continue;const d=map(await r.json());if(!best)best=d;if((d.logradouro||"").trim())return d;}catch(e){}
+ }
+ if(best)return best;
+ throw new Error(notFound?"CNPJ não encontrado.":"Sem acesso aos serviços de consulta (internet, firewall ou bloqueador de conteúdo).");
+}
+const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\./g,"").trim();
+// evita repetir "Avenida"/"Rua" quando o nome da rua já começa com o tipo (inclusive abreviado: AV, R, ROD...)
+function streetFull(type,log){
+ type=(type||"").trim();log=(log||"").trim();
+ if(!log) return "";
+ if(!type) return log;
+ const t=norm(type),fw=norm(log.split(/\s+/)[0]),abbr={tv:"travessa",tr:"travessa",pc:"praca",pca:"praca"};
+ const dup=fw===t||(fw.length>=2&&t.startsWith(fw))||(fw==="r"&&t==="rua")||abbr[fw]===t;
+ return dup?log:type+" "+log;
+}
+// quando o cadastro do CNPJ vem sem rua, tenta descobrir pelo CEP
+async function streetFromCep(cep){
+ const c=(cep||"").replace(/\D/g,"");if(c.length!==8)return null;
+ const tries=[["https://brasilapi.com.br/api/cep/v2/"+c,x=>({street:x.street,bairro:x.neighborhood})],["https://viacep.com.br/ws/"+c+"/json/",x=>({street:x.logradouro,bairro:x.bairro})]];
+ for(const [u,m] of tries){try{const r=await fetch(u);if(!r.ok)continue;const o=m(await r.json());if(o.street)return o;}catch(e){}}
+ return null;
+}
+$("cnpj").addEventListener("keydown",e=>{if(e.key==="Enter")$("lookup").click();});
+$("lookup").addEventListener("click",async()=>{
+ const cnpj=$("cnpj").value.replace(/[^0-9A-Za-z]/g,"").toUpperCase();
+ const status=$("cnpjStatus");
+ if(!/^[0-9A-Z]{12}[0-9]{2}$/.test(cnpj)){status.textContent="Informe um CNPJ válido com 14 caracteres.";status.className="status error";return;}
+ $("lookup").disabled=true;status.textContent="Consultando CNPJ...";status.className="status";
+ try{
+  const d=await fetchCnpj(cnpj);
+  $("client").value=d.nome_fantasia||d.razao_social||"";
+  let street=streetFull(d.descricao_tipo_de_logradouro,d.logradouro),bairro=d.bairro,noStreet=false;
+  if(!street){status.textContent="Buscando a rua pelo CEP...";const o=await streetFromCep(d.cep);if(o){street=o.street;bairro=bairro||o.bairro;}else noStreet=true;}
+  const parts=[street,d.numero,d.complemento,bairro,[d.municipio,d.uf].filter(Boolean).join(" - "),d.cep].filter(Boolean);
+  $("address").value=parts.join(", ");
+  lastCity=[d.municipio,d.uf].filter(Boolean).join(", ");
+  if(noStreet){status.textContent="O cadastro deste CNPJ não informa a rua. Complete o endereço antes de calcular a distância.";status.className="status warn";}else status.textContent="Dados encontrados. Confira o endereço e complemente se necessário.";
+  calculate();
+ }catch(e){status.textContent=e.message+" Você pode preencher o endereço manualmente.";status.className="status error";}
+ finally{$("lookup").disabled=false;}
+});
+
+// ---- Distância automática (Nominatim + OSRM) ----
+async function geocode(q){
+ const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q="+encodeURIComponent(q));
+ if(!r.ok) throw new Error("geocode");
+ const j=await r.json();
+ return j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null;
+}
+async function cepCoord(cep){
+ try{const r=await fetch("https://brasilapi.com.br/api/cep/v2/"+cep);if(!r.ok)return null;const j=await r.json(),c=(j.location||{}).coordinates||{},lat=parseFloat(c.latitude),lon=parseFloat(c.longitude);return isFinite(lat)&&isFinite(lon)?{lat,lon}:null;}catch(e){return null;}
+}
+$("autoKm").addEventListener("click",async()=>{
+ const addr=$("address").value.trim(), st=$("kmStatus");
+ if(!addr){st.textContent="Informe o endereço do cliente primeiro.";st.className="status error";return;}
+ $("autoKm").disabled=true;st.className="status";st.textContent="Localizando endereço...";
+ try{
+  const noCep=addr.replace(/\d{5}-?\d{3}/,"").replace(/,\s*$/,"").trim();
+  const tail=addr.split(",").slice(-3).join(",").trim();
+  const cepM=addr.match(/\d{5}-?\d{3}/);
+  const attempts=[[addr,false],[noCep,false],cepM?["CEP:"+cepM[0].replace("-",""),true]:null,[tail,true],[lastCity,true]].filter(a=>a&&a[0]);
+  let dest=null, approx=false, tried=new Set();
+  for(const [q,ap] of attempts){
+   if(tried.has(q)) continue; tried.add(q);
+   if(tried.size>1) await sleep(1100);
+   dest=q.startsWith("CEP:")?await cepCoord(q.slice(4)):await geocode(q);
+   if(dest){approx=ap;break;}
+  }
+  if(!dest) throw new Error("Endereço não localizado. Use o Google Maps e digite o km manualmente.");
+  st.textContent="Calculando rota...";
+  const r=await fetch("https://router.project-osrm.org/route/v1/driving/"+originCoord.lon+","+originCoord.lat+";"+dest.lon+","+dest.lat+"?overview=false");
+  const j=await r.json();
+  if(!j.routes||!j.routes[0]) throw new Error("Rota não encontrada. Digite o km manualmente.");
+  const km=Math.round(j.routes[0].distance/100)/10;
+  $("km").value=km;calculate();
+  st.textContent=approx?"Endereço exato não encontrado: distância aproximada, localizada pelo CEP ou pela região ("+num(km)+" km). Confira no Google Maps.":"Distância de ida estimada: "+num(km)+" km. Confira no Google Maps se necessário.";
+  st.className="status"+(approx?" warn":"");
+ }catch(e){st.textContent=e.message==="geocode"||e instanceof TypeError?"Sem acesso ao serviço de rotas. Confira o km no Google Maps e digite acima.":e.message;st.className="status error";}
+ finally{$("autoKm").disabled=false;}
+});
+
+$("maps").addEventListener("click",()=>{
+ const destination=$("address").value.trim();
+ if(!destination){const st=$("kmStatus");st.textContent="Informe o endereço do cliente antes de abrir a rota.";st.className="status error";return;}
+ window.open("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(destination)+"&travelmode=driving","_blank","noopener");
+});
+$("copy").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText($("message").value);$("copyStatus").textContent="Mensagem copiada.";}
+ catch(e){$("message").select();document.execCommand("copy");$("copyStatus").textContent="Mensagem selecionada; copie manualmente se necessário.";}
+});
+$("wpp").addEventListener("click",()=>window.open("https://wa.me/?text="+encodeURIComponent($("message").value),"_blank","noopener"));
+$("reset").addEventListener("click",()=>{
+ const rb=$("reset");
+ if(rb.dataset.arm!=="1"){rb.dataset.arm="1";rb.textContent="Clique de novo para limpar";setTimeout(()=>{rb.dataset.arm="";rb.textContent="Limpar formulário";},4000);return;}
+ rb.dataset.arm="";rb.textContent="Limpar formulário";
+ ["cnpj","client","address"].forEach(id=>$(id).value="");
+ $("km").value="0";$("tolls").value="0";$("people").value="2";
+ $("date").value="";$("departure").value=hs();$("return").value=he();
+ ["overnight","bfNext","seller","detail"].forEach(id=>$(id).checked=false);$("days").value="1";
+ lunchTouched=false;lastCity="";autoLunch();
+ ["cnpjStatus","kmStatus","copyStatus"].forEach(id=>{$(id).textContent="";});
+ calculate();
+});
+// ---- Instalação (PWA) ----
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false;});
+$("installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice;}catch(e){}deferredInstall=null;$("installBtn").hidden=true;});
+window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;});
+const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)$("iosHint").hidden=false;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+loadCfg();autoLunch();calculate();
+</script>
+</body>
+</html>
